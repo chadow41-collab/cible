@@ -447,6 +447,7 @@ function startLevel() {
 
 function finishGame(won) {
   state.active = false;
+  clearShots();
   state.paused = false;
   state.reloading = false;
   state.transitioning = false;
