@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="CIBLE — jeu d'adresse arcade en 3D. Vise les cibles, améliore ta précision et progresse à travers cinq niveaux.">
+  <title>CIBLE — Arcade 3D</title>
+  <link rel="icon" href="./assets/target.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div class="page-glow page-glow-one"></div>
+  <div class="page-glow page-glow-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CIBLE accueil">
+      <span class="brand-mark"><img src="./assets/target.svg" alt=""></span>
+      <span class="brand-name">CIBLE<span class="brand-slash">//</span></span>
+    </a>
+    <div class="topbar-center"><span class="live-dot"></span> ARCADE DE PRÉCISION <span class="topbar-divider">/</span> 3D</div>
+    <div class="topbar-right">
+      <span class="version-tag">ÉDITION 01</span>
+      <a class="github-link" href="https://github.com/chadow41-collab/cible" target="_blank" rel="noreferrer">CODE SOURCE <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">ENTRAÎNEMENT • RÉFLEXES • PRÉCISION</p>
+        <h1>Vise juste. <span>Fais le score.</span></h1>
+      </div>
+      <p class="intro-copy">Un stand de tir virtuel en 3D. Enchaîne les impacts, garde ton calme et débloque les cinq niveaux.</p>
+    </section>
+
+    <div class="game-layout">
+      <section class="arena-card" aria-label="Terrain de jeu 3D">
+        <div class="arena-top">
+          <div class="arena-title">
+            <span class="arena-icon">◎</span>
+            <div><strong>ZONE DE TIR</strong><small>SIMULATION 3D</small></div>
+          </div>
+          <div class="arena-status"><span class="status-pip"></span><span id="phaseLabel">EN ATTENTE</span></div>
+          <button class="icon-button" id="pauseBtn" type="button" aria-label="Mettre en pause" title="Pause (Échap)">Ⅱ</button>
+        </div>
+
+        <div class="scene-wrap" id="sceneWrap">
+          <canvas id="world" aria-label="Terrain de tir 3D. Clique sur une cible pour lancer une balle lumineuse."></canvas>
+          <div class="scene-vignette" aria-hidden="true"></div>
+          <div class="scene-coordinate">SECTEUR 04 <span>•</span> STAND VIRTUEL</div>
+          <div class="crosshair" id="crosshair" aria-hidden="true"><i></i><b></b></div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+          <div class="scene-overlay visible" id="overlay">
+            <div class="overlay-card" id="menuView">
+              <div class="overlay-kicker"><span class="kicker-line"></span> BIENVENUE AU STAND <span class="kicker-line"></span></div>
+              <div class="overlay-logo"><img src="./assets/target.svg" alt=""></div>
+              <h2>À toi de jouer<span>.</span></h2>
+              <p class="overlay-description">Lance des projectiles lumineux sur les cibles. Plus tu touches le centre, plus tu marques de points.</p>
+
+              <div class="mode-heading"><span>CHOISIS TA DIFFICULTÉ</span><span>01 — 03</span></div>
+              <div class="mode-grid">
+                <button class="mode-card selected" type="button" data-mode="easy">
+                  <span class="mode-number">01</span><strong>Débutant</strong><small>Cibles larges · rythme doux</small><span class="mode-dots"><i></i><i></i><i class="muted"></i></span>
+                </button>
+                <button class="mode-card" type="button" data-mode="normal">
+                  <span class="mode-number">02</span><strong>Confirmé</strong><small>Cibles mobiles · bon tempo</small><span class="mode-dots"><i></i><i></i><i></i></span>
+                </button>
+                <button class="mode-card" type="button" data-mode="hard">
+                  <span class="mode-number">03</span><strong>Expert</strong><small>Petites cibles · vitesse élevée</small><span class="mode-dots"><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <button class="primary-button start-button" id="playBtn" type="button">LANCER LA PARTIE <span>→</span></button>
+              <div class="overlay-hint"><span>CLIC</span> POUR TIRER <span class="hint-separator">•</span> <span>ESPACE</span> POUR TIRER AU CENTRE</div>
+            </div>
+
+            <div class="overlay-card result-card" id="resultView" hidden>
+              <div class="overlay-kicker"><span class="kicker-line"></span> RAPPORT DE SESSION <span class="kicker-line"></span></div>
+              <div class="result-medal" id="resultMedal">★</div>
+              <h2 id="resultTitle">Bien joué<span>.</span></h2>
+              <p class="overlay-description" id="resultMessage">Voici le résultat de ta session.</p>
+              <div class="result-score"><small>SCORE FINAL</small><strong id="resultScore">0000</strong></div>
+              <div class="result-stats"><div><small>PRÉCISION</small><b id="resultAccuracy">0%</b></div><div><small>IMPACTS</small><b id="resultHits">0</b></div><div><small>NIVEAU</small><b id="resultLevel">1 / 5</b></div></div>
+              <button class="primary-button start-button" id="retryBtn" type="button">REJOUER <span>↻</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="arena-bottom">
+          <div class="arena-tip"><span class="tip-icon">⌖</span><span><b>ASTUCE</b> — vise le petit cercle jaune pour le bonus maximum.</span></div>
+          <div class="arena-controls"><kbd>CLIC</kbd> VISER & TIRER <span>·</span> <kbd>R</kbd> RECHARGER <span>·</span> <kbd>ÉCHAP</kbd> PAUSE</div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="score-panel panel">
+          <div class="panel-heading"><span>TABLEAU DE SCORE</span><span class="panel-live"><i></i> LIVE</span></div>
+          <div class="score-label">SCORE TOTAL</div>
+          <div class="score-number" id="scoreValue">0000</div>
+          <div class="score-divider"></div>
+          <div class="quick-stats">
+            <div><small>PRÉCISION</small><b id="accuracyValue">100%</b></div>
+            <div><small>IMPACTS</small><b id="hitsValue">0</b></div>
+            <div><small>TEMPS</small><b id="timerValue">90<span>s</span></b></div>
+          </div>
+        </section>
+
+        <section class="panel level-panel">
+          <div class="panel-heading"><span>PROGRESSION</span><span class="level-count" id="levelValue">NIVEAU 01 / 05</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-meta"><span id="missionText">Choisis une difficulté pour commencer.</span><b id="targetCount">3 cibles</b></div>
+        </section>
+
+        <section class="panel ammo-panel">
+          <div class="panel-heading"><span>CHARGEUR</span><span class="ammo-state" id="ammoState">PRÊT</span></div>
+          <div class="ammo-row"><div class="ammo-big" id="ammoValue">12<span>/12</span></div><div class="ammo-symbol">▰ ▰ ▰</div></div>
+          <div class="ammo-track"><div class="ammo-fill" id="ammoFill"></div></div>
+          <div class="ammo-actions">
+            <button class="secondary-button fire-button" id="fireBtn" type="button"><span>◎</span> TIRER</button>
+            <button class="secondary-button reload-button" id="reloadBtn" type="button"><span>↻</span> RECHARGER <kbd>R</kbd></button>
+          </div>
+        </section>
+
+        <section class="panel objective-panel">
+          <div class="panel-heading"><span>OBJECTIF</span><span class="objective-icon">✦</span></div>
+          <p>Enchaîne les impacts pour valider le niveau. Le centre de la cible rapporte le plus de points.</p>
+          <div class="score-legend">
+            <div><span class="legend-dot gold"></span><b>100 pts</b><small>Centre</small></div>
+            <div><span class="legend-dot red"></span><b>75 pts</b><small>Précis</small></div>
+            <div><span class="legend-dot blue"></span><b>50 pts</b><small>Correct</small></div>
+            <div><span class="legend-dot white"></span><b>10–30 pts</b><small>Bord</small></div>
+          </div>
+        </section>
+
+        <div class="side-footer">
+          <button class="sound-button" id="soundBtn" type="button" aria-pressed="true"><span id="soundIcon">♫</span> SON ACTIVÉ</button>
+          <span>FAIT POUR S'AMUSER <b>♥</b></span>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="page-footer"><span>© CIBLE ARCADE</span><span>JEU DE VISÉE VIRTUEL — AUCUNE ARME RÉELLE</span><a href="https://github.com/chadow41-collab/cible" target="_blank" rel="noreferrer">OPEN SOURCE ↗</a></footer>
+  </main>
+</body>
+</html>
