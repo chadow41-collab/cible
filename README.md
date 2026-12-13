@@ -44,7 +44,15 @@ Une conversion du visuel PNG avec le service to3D a été lancée/validée côt�
 
 ## Publication GitHub Pages
 
-Le workflow `.github/workflows/pages.yml` publie automatiquement le site à chaque push sur `main`. Dans le dépôt, vérifie que **Settings → Pages → Build and deployment → Source** est réglé sur **GitHub Actions**.
+Le workflow `.github/workflows/pages.yml` publie automatiquement le site à chaque push sur `main`.
+
+**Première activation (à faire une seule fois dans GitHub) :**
+1. Ouvre l'onglet **Settings** du dépôt.
+2. Va dans **Pages → Build and deployment**.
+3. Choisis **GitHub Actions** comme source.
+4. Ouvre l'onglet **Actions**, sélectionne **Deploy CIBLE to GitHub Pages**, puis clique sur **Run workflow** pour lancer la première publication.
+
+Une fois cette activation faite, les prochains changements poussés sur `main` seront publiés automatiquement à l'adresse **https://chadow41-collab.github.io/cible/**.
 
 ## Licence
 
